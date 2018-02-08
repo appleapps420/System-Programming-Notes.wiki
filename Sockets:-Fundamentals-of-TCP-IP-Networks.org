@@ -72,3 +72,58 @@ could say that the network mask in this case is 255.255.255.0 in dotted-decimal 
 
 An organization holding this address can assign 254 unique Internet addresses to its computers—204.152.189.1 through 204.152.189.254. ```Two addresses can’t be assigned. One of these is the address whose host ID is all 0 bits, which is used to identify the network itself. The other is the address whose host ID is all 1 bits— 204.152.189.255 in this example—which is the subnet broadcast address.```
 
+Certain IPv4 addresses have special meanings. The special address 127.0.0.1 is
+normally defined as the loopback address, and is conventionally assigned the hostname
+localhost. (Any address on the network 127.0.0.0/8 can be designated as the
+IPv4 loopback address, but 127.0.0.1 is the usual choice.) A datagram sent to this
+address never actually reaches the network, but instead automatically loops back to
+become input to the sending host. Using this address is convenient for testing client
+and server programs on the same host. For use in a C program, the integer constant
+**INADDR_LOOPBACK** is defined for this address.
+Typically, IPv4 addresses are subnetted. Subnetting divides the host ID part of
+an IPv4 address into two parts: a subnet ID and a host ID (Figure 58-6). (The choice
+of how the bits of the host ID are divided is made by the local network administrator.)
+The rationale for subnetting is that an organization often doesn’t attach all of
+its hosts to a single network. Instead, the organization may operate a set of subnetworks
+(an “internal internetwork”), with each subnetwork being identified by
+the combination of the network ID plus the subnet ID. This combination is usually
+referred to as the extended network ID. Within a subnet, the subnet mask serves the same
+role as described earlier for the network mask, and we can use a similar notation to
+indicate the range of addresses assigned to a particular subnet.
+For example, suppose that our assigned network ID is 204.152.189.0/24, and we
+choose to subnet this address range by splitting the 8 bits of the host ID into a 4-bit
+subnet ID and a 4-bit host ID. Under this scheme, the subnet mask would consist of
+28 leading ones, followed by 4 zeros, and the subnet with the ID of 1 would be designated
+as 204.152.189.16/28.
+
+**IPv6 addresses**
+The principles of IPv6 addresses are similar to IPv4 addresses. The key difference is that IPv6 addresses consist of 128 bits, and the first few bits of the address are a format prefix, indicating the address type.
+IPv6 addresses are typically written as a series of 16-bit hexadecimal numbers separated by colons, as in the following:
+F000:0:0:0:0:0:A:1
+IPv6 addresses often include a sequence of zeros and, as a notational convenience, two colons (::) can be employed to indicate such a sequence. Thus, the above address can be rewritten as:
+F000::A:1
+Only one instance of the double-colon notation can appear in an IPv6 address; more than one instance would be ambiguous.
+IPv6 also provides equivalents of the IPv4’s loopback address (127 zeros, followed by a one, thus ::1) and wildcard address (all zeros, written as either 0::0 or ::). In order to allow IPv6 applications to communicate with hosts supporting only
+IPv4, IPv6 provides so-called IPv4-mapped IPv6 addresses. 
+```c
+all zeros  FFFF       IPv4 address
+80 bits   16 bits     32 bits
+```
+When writing an IPv4-mapped IPv6 address, the IPv4 part of the address (i.e., the last 4 bytes) is written in IPv4 dotted-decimal notation. Thus, the IPv4-mapped IPv6 address equivalent to 204.152.189.116 is ::FFFF:204.152.189.116.
+
+**The Transport Layer**
+User Datagram Protocol (UDP) is the protocol used for datagram sockets.
+􀁺 Transmission Control Protocol (TCP) is the protocol used for stream sockets.
+** Port Numbers**
+the transport layer requires a method of differentiating the applications on a host. In TCP and UDP, this differentiation is provided by a 16-bit port number.
+**Well-known, registered, and privileged ports**
+For example, the ssh (secure shell) daemon uses the wellknown port 22, and HTTP (the protocol used for communication between web servers and browsers) uses the well-known port 80. /Well-known ports are assigned numbers in the range 0 to 1023/ by a central authority, the Internet Assigned Numbers Authority (IANA, http://www.iana.org/).
+IANA also records registered ports, which are allocated to application developers on a less stringent basis (which also means that an implementation doesn’t need to guarantee the availability of these ports for their registered purpose). The range of/ IANA registered ports is 1024 to 41951./
+
+**Ephemeral ports**
+If an application doesn’t select a particular port (i.e., in sockets terminology, it doesn’t bind() its socket to a particular port), then TCP and UDP assign a unique ephemeral port (i.e., short-lived) number to the socket.
+IANA specifies the ports i/n the range 49152 to 65535 as dynamic or private,/ with the intention that these ports can be used by local applications and assigned as ephemeral ports.
+
+
+
+
