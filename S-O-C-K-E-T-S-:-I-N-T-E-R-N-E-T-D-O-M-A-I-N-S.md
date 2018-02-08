@@ -96,22 +96,30 @@ Many of the functions in this library have similar arguments:
 #define INET_SOCKETS_H /* Prevent accidental double inclusion */
 #include <sys/socket.h>
 #include <netdb.h>
-
+```
 The inetConnect() function creates a socket with the given socket type, and connects it to the address specified by host and service. This function is designed for TCP or UDP clients that need to connect their socket to a server socket.
+```c
 int inetConnect(const char *host, const char *service, int type);
+```
 
 The inetListen() function creates a listening stream (SOCK_STREAM) socket bound to the wildcard IP address on the TCP port specified by service. This function is designed for use by TCP servers
+```c
 int inetListen(const char *service, int backlog, socklen_t *addrlen);
+```
 If addrlen is specified as a non-NULL pointer, then the location it points to is used to return the size of the socket address structure corresponding to the returned file descriptor. This value allows us to allocate a socket address buffer of the appropriate size to be passed to a later accept() call if we want to obtain the address of a connecting
 client.
 
 The inetBind() function creates a socket of the given type, bound to the wildcard IP address on the port specified by service and type. (The socket type indicates whether this is a TCP or UDP service.) This function is designed (primarily) for UDP servers and clients to create a socket bound to a specific address.
+```c
 int inetBind(const char *service, int type, socklen_t *addrlen);
+```
 As with inetListen(), inetBind() returns the length of the associated socket address structure for this socket in the location pointed to by addrlen. This is useful if we want to allocate a buffer to pass to recvfrom() in order to obtain the address of the socket sending a datagram. (Many of the steps required for inetListen() and inetBind() are the same, and these steps are implemented within the library by a single function, inetPassiveSocket().)
 
 The inetAddressStr() function converts an Internet socket address to printable form.
+```c
 char *inetAddressStr(const struct sockaddr *addr, socklen_t addrlen, char *addrStr, int addrStrLen);
-
-
-
 ```
+
+
+
+
