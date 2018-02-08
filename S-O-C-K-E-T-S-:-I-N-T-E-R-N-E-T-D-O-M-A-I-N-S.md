@@ -84,3 +84,34 @@ __ss_aligntype __ss_align; /* Force alignment */
 char __ss_padding[SS_PADSIZE]; /* Pad to 128 bytes */
 };
 ```
+
+**An Internet Domain Sockets Library**
+Many of the functions in this library have similar arguments:
+􀁺 The host argument is a string containing either a hostname or a numeric address (in IPv4 dotted-decimal, or IPv6 hex-string notation). Alternatively, host can be specified as a NULL pointer to indicate that the loopback IP address is to be used.
+􀁺 The service argument is either a service name or a port number specified as a decimal string.
+􀁺 The type argument is a socket type, specified as either SOCK_STREAM or SOCK_DGRAM.
+
+```c++
+#ifndef INET_SOCKETS_H
+#define INET_SOCKETS_H /* Prevent accidental double inclusion */
+#include <sys/socket.h>
+#include <netdb.h>
+
+The inetConnect() function creates a socket with the given socket type, and connects it to the address specified by host and service. This function is designed for TCP or UDP clients that need to connect their socket to a server socket.
+int inetConnect(const char *host, const char *service, int type);
+
+The inetListen() function creates a listening stream (SOCK_STREAM) socket bound to the wildcard IP address on the TCP port specified by service. This function is designed for use by TCP servers
+int inetListen(const char *service, int backlog, socklen_t *addrlen);
+If addrlen is specified as a non-NULL pointer, then the location it points to is used to return the size of the socket address structure corresponding to the returned file descriptor. This value allows us to allocate a socket address buffer of the appropriate size to be passed to a later accept() call if we want to obtain the address of a connecting
+client.
+
+The inetBind() function creates a socket of the given type, bound to the wildcard IP address on the port specified by service and type. (The socket type indicates whether this is a TCP or UDP service.) This function is designed (primarily) for UDP servers and clients to create a socket bound to a specific address.
+int inetBind(const char *service, int type, socklen_t *addrlen);
+As with inetListen(), inetBind() returns the length of the associated socket address structure for this socket in the location pointed to by addrlen. This is useful if we want to allocate a buffer to pass to recvfrom() in order to obtain the address of the socket sending a datagram. (Many of the steps required for inetListen() and inetBind() are the same, and these steps are implemented within the library by a single function, inetPassiveSocket().)
+
+The inetAddressStr() function converts an Internet socket address to printable form.
+char *inetAddressStr(const struct sockaddr *addr, socklen_t addrlen, char *addrStr, int addrStrLen);
+
+
+
+```
