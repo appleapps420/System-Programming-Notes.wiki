@@ -1,4 +1,4 @@
-***The Network Layer: IP***
+*The Network Layer: IP*
 breaking data into fragments small enough for transmission via the data-link
 layer (if necessary);
 􀁺 routing data across the internet; and
@@ -9,31 +9,31 @@ by IPv6. Both IPv4 and IPv6 support the higher UDP and TCP transportlayer protoc
 Figure 58-2 shows a raw socket type (SOCK_RAW), which allows an application to communicate directly with the IP layer. We don’t describe the use of raw sockets, since most applications employ sockets over one of the transport-layer protocols (TCP or UDP). Raw sockets are described in Chapter 28 of [Stevens et al., 2004]. One instructive example of the use of raw sockets is the sendip program (http:// www.earth.li/projectpurple/progs/sendip.html), which is a command-line-driven tool
 that allows the construction and transmission of IP datagrams with arbitrary contents (including options to construct UDP datagrams and TCP segments). 
 
-***IP transmits datagrams***
+*IP transmits datagrams*
 An IP implementation may place an upper limit on the size of datagrams that it supports. All IP implementations must permit datagrams at least as large as the limit specified by IP’s minimum reassembly buffer size. 
-```In IPv4, this limit is 576 bytes; in IPv6, it is 1500 bytes.```
+In IPv4, this limit is 576 bytes; in IPv6, it is 1500 bytes.
 
 IPv4 provides a checksum for the IP header, which allows the detection of errors in the header, but doesn’t provide any error detection for the data transmitted within the packet. IPv6 doesn’t provide a checksum in the IP header, relying on higher-layer protocols to provide error checking and reliability as required. (UDP checksums are optional with IPv4, but generally enabled; UDP checksums are mandatory with IPv6. TCP checksums are mandatory with both IPv4 and IPv6.)
 
-***IP may fragment datagrams***
+*IP may fragment datagrams*
 IPv4 datagrams can be up to 65,535 bytes. By default, IPv6 allows datagrams of up to 65,575 bytes (40 bytes for the header, 65,535 bytes for data), and provides an option for larger datagrams (so-called jumbograms). We noted earlier that most data-link layers impose an upper limit (the MTU) on the size of data frames. For example, this upper limit is 1500 bytes on the commonly used Ethernet network architecture (i.e., much smaller than the maximum size of an IP datagram). IP also defines the notion of the path MTU. This is the minimum MTU on all of the data-link layers traversed on the route from the source to the destination. (In practice, the Ethernet MTU is often the minimum MTU in a path.) When an IP datagram is larger than the MTU, IP fragments (breaks up) the datagram into suitably sized units for transmission across the network. These fragments are then reassembled at the final destination to re-create the original datagram.
 
 IP fragmentation occurs transparently to higher protocol layers, but nevertheless is generally considered undesirable ([Kent & Mogul, 1987]). The problem is that, because IP doesn’t perform retransmission, and a datagram can be reassembled at the destination only if all fragments arrive, the entire datagram is unusable if any fragment is lost or contains transmission errors. In some cases, this can lead to significant rates of data loss (for higher protocol layers that don’t perform retransmission, such as UDP) or degraded transfer rates (for higher protocol layers that do perform retransmission, such as  TCP). Modern TCP implementations employ algorithms (path MTU discovery) to determine the MTU of a path between hosts, and accordingly break up the data they pass to IP, so that IP is not asked to transmit datagrams that exceed this size.
 
-***IPv4 addresses***
+*IPv4 addresses*
 An IPv4 address consists of 32 bits (Figure 58-5). When expressed in human-readable form, these addresses are normally written in dotted-decimal notation, with the 4 bytes of the address being written as decimal numbers separated by dots, as in 204.152.189.116. When an organization applies for a range of IPv4 addresses for its hosts, it receives a 32-bit network address and a corresponding 32-bit network mask. In binary form, this mask consists of a sequence of 1s in the leftmost bits, followed by a sequence of 0s to fill out the remainder of the mask. The 1s indicate which part of the address
 contains the assigned network ID, while the 0s indicate which part of the address is available to the organization to assign as unique host IDs on its network. The size of the network ID part of the mask is determined when the address is assigned. Since the network ID component always occupies the leftmost part of the mask, the following notation is sufficient to specify the range of assigned addresses: 
-```204.152.189.0/24```
+204.152.189.0/24
 The /24 indicates that the network ID part of the assigned address consists of the leftmost 24 bits, with the remaining 8 bits specifying the host ID. Alternatively, we could say that the network mask in this case is 255.255.255.0 in dotted-decimal notation.
 
-An organization holding this address can assign 254 unique Internet addresses to its computers—204.152.189.1 through 204.152.189.254. ```Two addresses can’t be assigned. One of these is the address whose host ID is all 0 bits, which is used to identify the network itself. The other is the address whose host ID is all 1 bits— 204.152.189.255 in this example—which is the subnet broadcast address.```
+An organization holding this address can assign 254 unique Internet addresses to its computers—204.152.189.1 through 204.152.189.254. Two addresses can’t be assigned. One of these is the address whose host ID is all 0 bits, which is used to identify the network itself. The other is the address whose host ID is all 1 bits— 204.152.189.255 in this example—which is the subnet broadcast address.
 
 Certain IPv4 addresses have special meanings. The special address 127.0.0.1 is normally defined as the loopback address, and is conventionally assigned the hostname localhost. (Any address on the network 127.0.0.0/8 can be designated as the
-IPv4 loopback address, but 127.0.0.1 is the usual choice.) A datagram sent to this address never actually reaches the network, but instead automatically loops back to become input to the sending host. Using this address is convenient for testing client and server programs on the same host. For use in a C program, the integer constant ***INADDR_LOOPBACK*** is defined for this address.
+IPv4 loopback address, but 127.0.0.1 is the usual choice.) A datagram sent to this address never actually reaches the network, but instead automatically loops back to become input to the sending host. Using this address is convenient for testing client and server programs on the same host. For use in a C program, the integer constant *INADDR_LOOPBACK* is defined for this address.
 
 Typically, IPv4 addresses are subnetted. Subnetting divides the host ID part of an IPv4 address into two parts: a subnet ID and a host ID (Figure 58-6). (The choice of how the bits of the host ID are divided is made by the local network administrator.) The rationale for subnetting is that an organization often doesn’t attach all of its hosts to a single network. Instead, the organization may operate a set of subnetworks (an “internal internetwork”), with each subnetwork being identified by the combination of the network ID plus the subnet ID. This combination is usually referred to as the extended network ID. Within a subnet, the subnet mask serves the same role as described earlier for the network mask, and we can use a similar notation to indicate the range of addresses assigned to a particular subnet. For example, suppose that our assigned network ID is 204.152.189.0/24, and we choose to subnet this address range by splitting the 8 bits of the host ID into a 4-bit subnet ID and a 4-bit host ID. Under this scheme, the subnet mask would consist of 28 leading ones, followed by 4 zeros, and the subnet with the ID of 1 would be designated as 204.152.189.16/28.
 
-***IPv6 addresses***
+*IPv6 addresses*
 The principles of IPv6 addresses are similar to IPv4 addresses. The key difference is that IPv6 addresses consist of 128 bits, and the first few bits of the address are a format prefix, indicating the address type. IPv6 addresses are typically written as a series of 16-bit hexadecimal numbers separated by colons, as in the following:
 F000:0:0:0:0:0:A:1
 IPv6 addresses often include a sequence of zeros and, as a notational convenience, two colons (::) can be employed to indicate such a sequence. Thus, the above address can be rewritten as:
@@ -41,22 +41,22 @@ F000::A:1
 Only one instance of the double-colon notation can appear in an IPv6 address; more than one instance would be ambiguous.
 IPv6 also provides equivalents of the IPv4’s loopback address (127 zeros, followed by a one, thus ::1) and wildcard address (all zeros, written as either 0::0 or ::). In order to allow IPv6 applications to communicate with hosts supporting only
 IPv4, IPv6 provides so-called IPv4-mapped IPv6 addresses. 
-```c
+
 all zeros  FFFF       IPv4 address
 80 bits   16 bits     32 bits
-```
+
 When writing an IPv4-mapped IPv6 address, the IPv4 part of the address (i.e., the last 4 bytes) is written in IPv4 dotted-decimal notation. Thus, the IPv4-mapped IPv6 address equivalent to 204.152.189.116 is ::FFFF:204.152.189.116.
 
-**The Transport Layer**
+*The Transport Layer*
 User Datagram Protocol (UDP) is the protocol used for datagram sockets.
 􀁺 Transmission Control Protocol (TCP) is the protocol used for stream sockets.
-** Port Numbers**
+*Port Numbers*
 the transport layer requires a method of differentiating the applications on a host. In TCP and UDP, this differentiation is provided by a 16-bit port number.
 **Well-known, registered, and privileged ports**
 For example, the ssh (secure shell) daemon uses the wellknown port 22, and HTTP (the protocol used for communication between web servers and browsers) uses the well-known port 80. /Well-known ports are assigned numbers in the range 0 to 1023/ by a central authority, the Internet Assigned Numbers Authority (IANA, http://www.iana.org/).
 IANA also records registered ports, which are allocated to application developers on a less stringent basis (which also means that an implementation doesn’t need to guarantee the availability of these ports for their registered purpose). The range of/ IANA registered ports is 1024 to 41951./
 
-**Ephemeral ports**
+*Ephemeral ports*
 If an application doesn’t select a particular port (i.e., in sockets terminology, it doesn’t bind() its socket to a particular port), then TCP and UDP assign a unique ephemeral port (i.e., short-lived) number to the socket.
 IANA specifies the ports i/n the range 49152 to 65535 as dynamic or private,/ with the intention that these ports can be used by local applications and assigned as ephemeral ports.
 
